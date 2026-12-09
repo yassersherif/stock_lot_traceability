@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_lot_trace_report" name="Lot / Serial Traceability"
+              parent="stock.menu_warehouse_report" action="action_lot_trace_wizard"
+              sequence="15" groups="stock.group_stock_user"/>
+
+    <menuitem id="menu_lot_trace_report_mrp" name="Lot / Serial Traceability"
+              parent="mrp.menu_mrp_reporting" action="action_lot_trace_wizard"
+              sequence="15" groups="mrp.group_mrp_user"/>
+
+</odoo>

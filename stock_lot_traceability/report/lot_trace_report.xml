@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="paperformat_lot_trace" model="report.paperformat">
+        <field name="name">Lot Traceability A4</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">12</field>
+        <field name="margin_bottom">12</field>
+        <field name="margin_left">8</field>
+        <field name="margin_right">8</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_report_lot_trace" model="ir.actions.report">
+        <field name="name">Lot Traceability (PDF)</field>
+        <field name="model">stock.lot.trace.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">stock_lot_traceability.report_lot_trace</field>
+        <field name="report_file">stock_lot_traceability.report_lot_trace</field>
+        <field name="paperformat_id" ref="paperformat_lot_trace"/>
+        <field name="print_report_name">'Lot Traceability'</field>
+    </record>
+
+    <template id="report_lot_trace">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="company" t-value="o.company_id"/>
+                <t t-set="lines" t-value="o._get_report_lines()"/>
+                <div class="article" style="font-size:10px;">
+
+                    <!-- company header, taken from the company record -->
+                    <table style="width:100%;border-bottom:2px solid #2B1B4A;margin-bottom:8px;">
+                        <tr>
+                            <td style="width:32%;vertical-align:middle;padding-bottom:4px;">
+                                <img t-if="company.logo" t-att-src="image_data_uri(company.logo)"
+                                     style="max-height:55px;max-width:170px;"/>
+                            </td>
+                            <td style="text-align:right;vertical-align:middle;font-size:9px;line-height:1.35;padding-bottom:4px;">
+                                <div style="font-size:15px;font-weight:bold;color:#2B1B4A;">
+                                    <span t-esc="company.name"/>
+                                </div>
+                                <div t-if="o._company_address()" t-esc="o._company_address()"/>
+                                <div t-if="company.phone">Tel: <span t-esc="company.phone"/></div>
+                                <div t-if="company.email"><span t-esc="company.email"/></div>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <!-- purple title bar -->
+                    <div style="background:#2B1B4A;color:white;padding:9px 12px;margin-bottom:8px;">
+                        <div style="font-size:16px;font-weight:bold;">Lot / Serial Traceability</div>
+                        <div style="margin-top:3px;font-size:10px;">
+                            <strong t-esc="o.root_label"/>
+                            &#160;|&#160; <span t-esc="o._direction_label()"/>
+                            &#160;|&#160; <span t-esc="company.name"/>
+                            <t t-if="o._on_hand_label()">&#160;|&#160; <span t-esc="o._on_hand_label()"/></t>
+                            &#160;|&#160; <span t-esc="o._generated_label()"/>
+                        </div>
+                    </div>
+
+                    <table class="table table-sm" style="width:100%;font-size:9px;">
+                        <thead>
+                            <tr>
+                                <th style="text-align:left;width:34%;background:#2B1B4A;color:#FFFFFF;font-weight:bold;">Item</th>
+                                <th style="text-align:left;width:16%;background:#2B1B4A;color:#FFFFFF;font-weight:bold;">Type</th>
+                                <th style="text-align:left;width:12%;background:#2B1B4A;color:#FFFFFF;font-weight:bold;">Date</th>
+                                <th style="text-align:left;width:24%;background:#2B1B4A;color:#FFFFFF;font-weight:bold;">Product</th>
+                                <th style="text-align:right;width:8%;background:#2B1B4A;color:#FFFFFF;font-weight:bold;">Qty</th>
+                                <th style="text-align:left;width:6%;background:#2B1B4A;color:#FFFFFF;font-weight:bold;">Unit</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="lines" t-as="l">
+                                <t t-set="rowstyle" t-value="'background:#ECE8F3;font-weight:bold;color:#000000;' if l['kind'] == 'doc' else ('color:#B00020;font-style:italic;' if l['kind'] == 'note' else ('font-weight:bold;color:#000000;' if l['is_root'] else 'color:#000000;'))"/>
+                                <tr t-if="l['kind'] == 'note'">
+                                    <td colspan="6" t-att-style="rowstyle + 'padding-left:%spx;' % (6 + l['indent'])"><span t-esc="l['name']"/></td>
+                                </tr>
+                                <tr t-else="">
+                                    <td t-att-style="rowstyle + 'padding-left:%spx;' % (6 + l['indent'])"><span t-esc="l['name']"/></td>
+                                    <td t-att-style="rowstyle" t-esc="l['type']"/>
+                                    <td t-att-style="rowstyle" t-esc="l['date']"/>
+                                    <td t-att-style="rowstyle" t-esc="l['product']"/>
+                                    <td t-att-style="rowstyle + 'text-align:right;'">
+                                        <span t-if="l['qty']" t-esc="l['qty']"
+                                              t-options="{'widget': 'float', 'precision': 2}"/>
+                                    </td>
+                                    <td t-att-style="rowstyle" t-esc="l['uom']"/>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+
+                    <div style="page-break-inside:avoid;">
+                        <div class="text-center" style="background:#ECE8F3;font-weight:bold;padding:4px;margin-top:8px;">
+                            Trace Summary
+                        </div>
+                        <table class="table table-sm table-bordered text-center"
+                               style="width:100%;margin-bottom:6px;font-size:9px;">
+                            <tr>
+                                <td>Root<br/><strong style="font-size:11px;"><span t-esc="o.root_label"/></strong></td>
+                                <td>Direction<br/><strong style="font-size:11px;"><span t-esc="o._direction_label()"/></strong></td>
+                                <td>Documents<br/><strong style="font-size:11px;"><span t-esc="o._count_documents()"/></strong></td>
+                                <td>Lots / Serials<br/><strong style="font-size:11px;"><span t-esc="o._count_lots()"/></strong></td>
+                                <td style="background:#2B1B4A;color:white;">Rows<br/><strong style="font-size:11px;"><span t-esc="o._count_rows()"/></strong></td>
+                            </tr>
+                        </table>
+                        <div t-if="o.truncated"
+                             style="border:1px solid #B00020;color:#B00020;padding:4px;font-size:9px;margin-bottom:6px;">
+                            This tree was stopped at the configured limits (depth <span t-esc="o.max_depth"/>,
+                            rows <span t-esc="o.max_nodes"/>). Increase the limits to see the full chain.
+                        </div>
+                        <table style="width:100%;margin-top:14px;" class="text-center">
+                            <tr style="font-weight:bold;">
+                                <td>Prepared By</td>
+                                <td>Warehouse Manager</td>
+                                <td>Quality Control</td>
+                            </tr>
+                            <tr style="height:40px;"><td colspan="3"></td></tr>
+                            <tr style="border-top:1px solid #2B1B4A;">
+                                <td>Name / Signature</td>
+                                <td>Name / Signature</td>
+                                <td>Name / Signature</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+
+</odoo>

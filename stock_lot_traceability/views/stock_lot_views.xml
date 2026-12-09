@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_production_lot_form_traceability" model="ir.ui.view">
+        <field name="name">stock.lot.form.traceability</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.view_production_lot_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_open_trace_tree" type="object" icon="fa-sitemap"
+                        class="oe_stat_button" string="Trace Tree"
+                        groups="stock.group_production_lot"
+                        help="Tree of the documents and lots behind this lot/serial"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

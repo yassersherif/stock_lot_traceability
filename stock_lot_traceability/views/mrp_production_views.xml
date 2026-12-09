@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="mrp_production_form_view_traceability" model="ir.ui.view">
+        <field name="name">mrp.production.form.traceability</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.mrp_production_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_open_trace_tree" type="object" icon="fa-sitemap"
+                        class="oe_stat_button" string="Consumed Lots"
+                        help="Raw lots consumed by this manufacturing order, with quantities"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>
